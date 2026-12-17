@@ -16,6 +16,8 @@ compatibility_date = "2026-12-01"
 # canonical in functions/_lib/api.js WAFFO_PRODUCTS + site copy.
 WAFFO_ENVIRONMENT = "test"
 WAFFO_MERCHANT_ID = "MER_1FmIzFuGH5GGo16tUZn9sS"
+WAFFO_TEST_STORE_ID = "STO_5FZRsXJImca4zU4S094iff"
+WAFFO_STORE_ID = "STO_5FZRsXJImca4zU4S094iff"
 GOOGLE_CLIENT_ID = "1001028322938-kls0rn1b6r8t3udo3oq79hjvldeubfv9.apps.googleusercontent.com"
 
 # Secrets (Pages project, never in this file):
