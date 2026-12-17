@@ -21,7 +21,7 @@
           var label = tier === "yearly" ? "Pro Yearly" : tier === "monthly" ? "Pro Monthly" : "Free";
           slot.innerHTML = '<a class="acct" href="/account/">' +
             (me.user && me.user.picture ? '<img class="avatar" src="' + esc(me.user.picture) + '" alt="">' : "") +
-            esc((me.user && (me.user.name || me.user.email)) || "Account") +
+            '<span class="acct-name">' + esc((me.user && (me.user.name || me.user.email)) || "Account") + "</span>" +
             '<span class="planpill' + (tier === "free" ? " free" : "") + '">' + label + "</span></a>";
         } else {
           fetch("/api/auth/config", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (cfg) {
