@@ -16,7 +16,7 @@ compatibility_date = "2026-12-01"
 # canonical in functions/_lib/api.js WAFFO_PRODUCTS + site copy.
 WAFFO_ENVIRONMENT = "test"
 WAFFO_MERCHANT_ID = "MER_1FmIzFuGH5GGo16tUZn9sS"
-# GOOGLE_CLIENT_ID = ""  # fill after creating the OAuth Web client
+GOOGLE_CLIENT_ID = "1001028322938-kls0rn1b6r8t3udo3oq79hjvldeubfv9.apps.googleusercontent.com"
 
 # Secrets (Pages project, never in this file):
 #   SESSION_SECRET (set 2026-12-17) / GOOGLE_CLIENT_SECRET
