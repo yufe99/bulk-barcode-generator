@@ -50,14 +50,14 @@
           btn.addEventListener("click", function () { checkout(plan, btn); });
         } else {
           btn.disabled = true;
-          btn.textContent = "Coming soon";
+          btn.textContent = "Checkout unavailable";
         }
       });
       if (note) note.textContent = st && st.ready
         ? (st.test_mode ? "Checkout is in test mode for the site owner while payment review completes." : "Secure checkout by Waffo. 14-day refund, no questions asked.")
-        : "Paid plans are being set up — checkout opens after payment review. The free tool works now, no sign-up needed.";
+        : "Checkout is temporarily unavailable — please try again shortly. The free tool works now, no sign-up needed.";
     }).catch(function () {
-      buttons.forEach(function (btn) { if (btn.getAttribute("data-plan") !== "free") { btn.disabled = true; btn.textContent = "Coming soon"; } });
+      buttons.forEach(function (btn) { if (btn.getAttribute("data-plan") !== "free") { btn.disabled = true; btn.textContent = "Checkout unavailable"; } });
     });
   }
 
