@@ -14,7 +14,7 @@ compatibility_date = "2026-12-01"
 # Plans: Pro Monthly $4.99/mo 5,000 exports/mo; Pro Yearly $39/yr
 # unlimited; One Batch $4.99 one-time up to 20,000 rows. Prices are
 # canonical in functions/_lib/api.js WAFFO_PRODUCTS + site copy.
-WAFFO_ENVIRONMENT = "test"
+WAFFO_ENVIRONMENT = "prod"
 WAFFO_MERCHANT_ID = "MER_1FmIzFuGH5GGo16tUZn9sS"
 WAFFO_TEST_STORE_ID = "STO_5FZRsXJImca4zU4S094iff"
 WAFFO_STORE_ID = "STO_5FZRsXJImca4zU4S094iff"
