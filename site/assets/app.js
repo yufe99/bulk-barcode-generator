@@ -140,7 +140,62 @@
     return false;
   };
 
+  // Email updates: POST /api/subscribe, stored server-side in KV.
+  function initSubscribe() {
+    document.querySelectorAll(".subscribe-form").forEach(function (form) {
+      form.addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        var box = form.parentElement.querySelector(".msg");
+        var email = form.querySelector('input[name="email"]').value.trim();
+        var btn = form.querySelector('button[type="submit"]');
+        btn.disabled = true;
+        fetch("/api/subscribe", {
+          method: "POST", headers: { "content-type": "application/json" },
+          body: JSON.stringify({ email: email, source: form.getAttribute("data-source") || "site",
+                                 website: form.querySelector('input[name="website"]').value }),
+        }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+          .then(function (res) {
+            if (res.ok && res.d.ok) {
+              form.reset();
+              if (box) box.textContent = res.d.already
+                ? "You're already on the list — thanks!"
+                : "Thanks — you're on the list. Unsubscribe anytime by replying to an update.";
+            } else {
+              btn.disabled = false;
+              if (box) box.textContent = (res.d && res.d.hint) || "Sign-up failed. Please check the email and try again.";
+            }
+          }).catch(function () {
+            btn.disabled = false;
+            if (box) box.textContent = "Sign-up failed to reach the server. Please try again.";
+          });
+      });
+    });
+  }
+
+  // Share result: summary only (count + type), never the codes themselves.
+  function initShare() {
+    var btn = $("shareBtn");
+    if (!btn) return;
+    btn.addEventListener("click", function () {
+      var big = ($("statsBig") || {}).textContent || "Barcodes ready";
+      var sub = ($("statsSub") || {}).textContent || "";
+      var text = big + (sub ? " (" + sub + ")" : "") +
+        " — made free with the Bulk Barcode Generator (no sign-up, files stay on your device).";
+      var url = location.origin + location.pathname;
+      if (navigator.share) {
+        navigator.share({ title: document.title, text: text, url: url }).catch(function () {});
+      } else if (navigator.clipboard) {
+        navigator.clipboard.writeText(text + " " + url).then(function () {
+          var old = btn.textContent; btn.textContent = "Copied!";
+          setTimeout(function () { btn.textContent = old; }, 1800);
+        }).catch(function () { prompt("Copy your share text:", text + " " + url); });
+      } else {
+        prompt("Copy your share text:", text + " " + url);
+      }
+    });
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
-    initAccountSlot(); initPricing(); initAccountPage();
+    initAccountSlot(); initPricing(); initAccountPage(); initSubscribe(); initShare();
   });
 })();
