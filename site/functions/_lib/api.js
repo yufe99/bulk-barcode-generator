@@ -655,6 +655,31 @@ async function payStatus(env) {
   });
 }
 
+// --- Email updates subscribe (stored in BARCODE_KV) -------------------------
+// POST /api/subscribe {email, source, website(honeypot)} ->
+// subscriber:<email> {email, source, at}. Dedupe: repeat signup returns
+// ok with already:true and keeps the original record.
+async function subscribe(request, env) {
+  if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+  if (!kvBound(env)) return kvNotBound();
+  if (rateLimited(`subscribe:${clientIp(request)}`, 5, 60 * 60 * 1000)) {
+    return json({ error: "rate_limited", hint: "Too many sign-ups from this connection. Please try again later." }, 429);
+  }
+  let body;
+  try { body = await request.json(); } catch { return json({ error: "bad_json" }, 400); }
+  if (body && body.website) return json({ ok: true }); // honeypot: silently drop bots
+  const email = String((body && body.email) || "").trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 254) {
+    return json({ error: "invalid_email", hint: "Please enter a valid email address." }, 400);
+  }
+  const key = `subscriber:${email}`;
+  const existing = await kvJson(env, key);
+  if (existing) return json({ ok: true, already: true });
+  const source = String((body && body.source) || "site").slice(0, 40).replace(/[^\w-]/g, "") || "site";
+  await kvPut(env, key, { email, source, at: new Date().toISOString() });
+  return json({ ok: true });
+}
+
 // --- Router -----------------------------------------------------------------
 export async function handleApi(request, env) {
   const url = new URL(request.url);
@@ -679,6 +704,7 @@ export async function handleApi(request, env) {
   if (path === "/api/templates") return templatesApi(request, env, url);
   if (path === "/api/export/authorize") return exportAuthorize(request, env);
   if (path === "/api/pay/status") return payStatus(env);
+  if (path === "/api/subscribe") return subscribe(request, env);
   if (path === "/api/waffo/admin-setup") return waffoAdminSetup(request, env, url);
   if (path === "/api/waffo/checkout" || path === "/api/pay/checkout") return waffoCheckout(request, env);
   if (path === "/api/waffo/webhook") return waffoWebhook(request, env);
